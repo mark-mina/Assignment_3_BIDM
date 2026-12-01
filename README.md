@@ -1,51 +1,70 @@
-# Egypt Retail Executive BI Dashboard
+# Egypt Retail - Executive BI Dashboard
 
-**BIDM Section 5 · Assignment 3**
-**Student:** Mark Mina Sidhom Farid · **Seat:** 29671
+**BIDM Section 5 - Assignment 3: Build & Deploy an Executive BI Dashboard**
 
-This project presents an executive dashboard for a simulated five-branch Egyptian retailer. It explores sales, profit, customer ratings, and marketing performance across branch, category, channel, and date.
-
-## Project links
-
-- [Open the live Streamlit dashboard](https://assignment3bidm-gbcs2b3bkko4v7svphc5p9.streamlit.app/)
-- [Open the interactive HTML report](https://mark-mina.github.io/Assignment_3_BIDM/)
-
-The Streamlit dashboard is the full interactive application. The HTML report is a standalone, interactive summary for viewing the charts in a browser.
-
-## What to explore
-
-- **Executive overview:** headline KPIs, monthly revenue and margin, category rankings, and channel mix.
-- **OLAP drill-down:** explore revenue from branch to category to channel, pivot branch/category results, and compare margin distributions.
-- **Marketing ROI:** compare marketing spend with revenue and inspect return on ad spend by channel and category.
-- **Scorecard and data:** compare branch performance and download the filtered records or scorecard as CSV.
-
-Use the sidebar to filter by date, branch, category, and sales channel. KPI comparisons can use the same period last year or the previous period. The margin target can also be adjusted.
-
-## Dataset and interpretation
-
-The dashboard uses `data/egypt_retail_sales.csv`, a seeded simulated dataset with 25,435 rows covering 2025-01-01 through 2026-06-30. It models five branches, five product categories, and three sales channels. Because the data is simulated, the patterns and recommendations below illustrate the analysis method; they are not claims about a real retailer.
-
-| Field | Meaning |
+| | |
 |---|---|
-| `Order_Date`, `Branch`, `Governorate` | Transaction date and branch location |
-| `Category`, `Channel` | Product category and sales channel |
-| `Orders`, `Units` | Order and unit volume |
-| `Revenue_EGP`, `Cost_EGP`, `Marketing_Spend_EGP`, `Profit_EGP` | Financial measures in Egyptian pounds; profit is after marketing spend |
-| `Discount_Pct`, `Avg_Rating` | Average discount and customer rating from 1 to 5 |
+| **Student** | Mark Mina Sidhom Farid |
+| **Seat number** | 29671 |
+| **Course** | Business Intelligence & Data Mining (BIDM) |
 
-The default view covers H1 2026, allowing comparison with H1 2025.
+**Live Streamlit dashboard:** [Open the Egypt Retail BI dashboard](https://assignment3bidm-gbcs2b3bkko4v7svphc5p9.streamlit.app/)
 
-## Selected findings from the default view
+An interactive Streamlit dashboard that lets an executive slice, dice, roll up and drill down across **Branch, Category, Channel and Date** for a five-branch Egyptian retailer, with live KPI deltas, automated business alerts and CSV export.
 
-- Revenue is **EGP 17.05M (+14.1% year over year)** and net profit is **EGP 4.37M (+13.6%)**. Profit margin is **25.7%**, above the 24% reference target.
-- Cairo contributes the largest share of revenue. New Capital has the highest margin and customer rating.
-- Giza Electronics shows a customer-rating and margin decline in Q1 2026 compared with Q1 2025, followed by a recovery in Q2 2026.
-- In-Store has higher average revenue per EGP of marketing spend than Online or Mobile App in this dataset. This is an association in simulated data, not proof that shifting budget will cause the same result.
-- Beauty & Care and Fashion have the highest category margins; Groceries and Electronics have the lowest.
+## What the app does
+
+| Requirement | Implementation |
+|---|---|
+| Clean business dataset in `data/`, relative path, cached | `data/egypt_retail_sales.csv` (25,435 rows, 2.3 MB) loaded with `Path(__file__).parent` and `@st.cache_data` |
+| 3+ sidebar filters with empty-state handling | Date range, Branch, Category, Sales channel (+ comparison mode and margin-target slider). `if filtered.empty: st.warning(...); st.stop()` |
+| 3-5 KPI cards with deltas or targets | Revenue and Profit (YoY %), Margin (vs target), ROAS (YoY), Customer rating (vs 4.0 target) |
+| 3+ interactive Plotly visuals | Dual-axis trend, ranked bar, channel donut, **sunburst drill-down**, pivot heatmap, box plot, **bubble scatter with OLS trendline**, ROAS bars |
+| Automated insight callout | Rule-based alerts (margin vs target, rating below 4.0, top performer, month-over-month momentum) |
+| Filtered CSV download | `st.download_button` for the filtered rows and for the branch scorecard |
+| Scorecard | `st.column_config` with `ProgressColumn`, `NumberColumn` and `LineChartColumn` sparklines |
+
+### How the dashboard maps to the five OLAP operations
+
+| OLAP operation | Where to see it |
+|---|---|
+| **Slice** | Pick a single Branch (or Category / Channel) in the sidebar |
+| **Dice** | Select several values on two or more filters at once |
+| **Roll-up** | Monthly trend (days rolled up to months); Branch scorecard |
+| **Drill-down** | Click through the sunburst: Branch > Category > Channel |
+| **Pivot** | "Cell value" selector rotates the Branch x Category cube between revenue, margin and rating |
+
+The design follows the HOLAP pattern from the lecture: headline KPIs come from aggregated summaries and the drill-down tab exposes the underlying relational rows.
+
+## Dataset
+
+`data/egypt_retail_sales.csv` is a **simulated, seeded dataset** (seed 29671). It models Egyptian retail patterns: Friday/Saturday weekends, Ramadan and Eid effects, a White Friday spike, steady growth, and a customer-service problem in Giza Electronics in Q1 2026. Totals are calibrated to the lecture scenario (EGP 48.69M across 2025-01-01 to 2026-06-30). Because it is simulated, treat the conclusions as an illustration of the method, not as facts about a real company.
+
+| Column | Meaning |
+|---|---|
+| `Order_Date` | Transaction date |
+| `Branch`, `Governorate` | Cairo, Alexandria, Giza, New Capital, Mansoura |
+| `Category` | Electronics, Home Appliances, Groceries, Fashion, Beauty & Care |
+| `Channel` | In-Store, Online, Mobile App |
+| `Orders`, `Units` | Volume for the day / branch / category / channel |
+| `Revenue_EGP`, `Cost_EGP`, `Marketing_Spend_EGP`, `Profit_EGP` | Money columns (profit is after marketing) |
+| `Discount_Pct`, `Avg_Rating` | Average discount and customer rating (1-5) |
+
+## Key insights (H1 2026, all branches)
+
+- Revenue **EGP 17.05M (+14.1% YoY)**, net profit **EGP 4.37M (+13.6% YoY)**, margin **25.7%**, 1.7 pts above the 24% target.
+- **Cairo** is the largest branch (29% of revenue). **New Capital** has the best margin (27.3%) and rating (4.50).
+- **Giza - Electronics** had a rating of **3.63** and a margin of **13.1%** in Q1 2026, versus 4.14 and 18.7% in Q1 2025. It recovered in Q2 (4.14 and 18.9%).
+- **In-Store** earns **16.7x ROAS** against 6.7x for Online and 7.1x for the Mobile App.
+- **Beauty & Care (42%)** and **Fashion (37%)** carry the highest margins; **Groceries (15%)** and **Electronics (20%)** the lowest.
+
+## Business recommendations
+
+1. **Make the Giza Electronics recovery permanent.** Q1 2026 cost roughly EGP 21K of profit relative to last year's margin on EGP 0.38M of sales. Audit delivery and warranty handling, and keep an alert for any Branch x Category slice rated below 4.0.
+2. **Rebalance the marketing mix.** In-Store returns about 2.4x the revenue per EGP of marketing compared with digital channels. Test moving a small share of Online budget into in-store promotions and loyalty offers, then measure the marginal return before scaling. ROAS is an average, so this is a test, not a guaranteed gain.
+3. **Lean into high-margin categories.** Bundle Beauty & Care and Fashion into Electronics and Grocery baskets, and plan inventory for Eid and White Friday, where the data shows the sharpest category spikes.
 
 ## Run locally
-
-Requires Python and the packages listed in `requirements.txt`.
 
 ```powershell
 python -m venv .venv
@@ -54,10 +73,15 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-## Repository contents
+## Repository structure
 
-- `app.py` — Streamlit dashboard
-- `index.html` — standalone interactive HTML report
-- `data/egypt_retail_sales.csv` — simulated dataset
-- `.streamlit/config.toml` — Streamlit theme and server settings
-- `requirements.txt` — Python dependencies
+```
+app.py                   Streamlit dashboard
+requirements.txt         Cloud dependencies
+.streamlit/config.toml   Dark executive theme
+.gitignore               Blocks .venv/, __pycache__/, .env secrets
+data/                    egypt_retail_sales.csv
+```
+
+---
+*Mark Mina Sidhom Farid - Seat 29671 - BIDM Section 5*
