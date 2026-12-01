@@ -8,8 +8,8 @@
 | **Seat number** | 29671 |
 | **Course** | Business Intelligence & Data Mining (BIDM) |
 
-> **Live app:** `https://<your-app-name>.streamlit.app`  *(replace with your Streamlit Community Cloud URL after deploying)*
-> **Interactive HTML report (GitHub Pages option):** `https://<your-github-user>.github.io/bidm-bi-app/`
+> **Live app:** `https://assignment3bidm-gbcs2b3bkko4v7svphc5p9.streamlit.app/`
+> **Interactive HTML report (GitHub Pages option):** `https://mark-mina.github.io/Assignment_3_BIDM/`
 
 An interactive Streamlit dashboard that lets an executive slice, dice, roll up and drill down
 across **Branch, Category, Channel and Date** for a five-branch Egyptian retailer, with live KPI deltas,
